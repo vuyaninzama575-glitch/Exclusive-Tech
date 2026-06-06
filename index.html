@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Exclusive Tech | Student Gadget Store</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f5f7fb;
+    }
+
+    header {
+      background: #0b1220;
+      color: white;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .owner {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 20px;
+      background: white;
+    }
+
+    .hero h2 {
+      margin: 5px 0;
+    }
+
+    .btn-whatsapp {
+      background: #25D366;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .categories {
+      text-align: center;
+      padding: 10px;
+    }
+
+    .cat-btn {
+      margin: 5px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 20px;
+      background: #e5e7eb;
+      cursor: pointer;
+    }
+
+    .active {
+      background: #2563eb;
+      color: white;
+    }
+
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .card {
+      background: white;
+      width: 220px;
+      margin: 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .card img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+    }
+
+    .pad {
+      padding: 10px;
+    }
+
+    .price {
+      font-weight: bold;
+      color: #16a34a;
+    }
+
+    button {
+      width: 100%;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 5px;
+      background: #2563eb;
+      color: white;
+    }
+
+    .cart {
+      position: sticky;
+      bottom: 0;
+      background: white;
+      padding: 10px;
+      border-top: 1px solid #ddd;
+    }
+
+    .trust {
+      background: white;
+      text-align: center;
+      padding: 10px;
+      font-size: 13px;
+      color: #555;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">Exclusive Tech</div>
+  <div class="owner">Owned by Vuyani Nzama</div>
+</header>
+
+<div class="hero">
+  <h2>Affordable Gadgets for Students</h2>
+  <p>Cash on Delivery • Campus Delivery Available</p>
+
+  <button class="btn-whatsapp" onclick="openWhatsApp()">
+    📲 Order Direct on WhatsApp
+  </button>
+</div>
+
+<div class="trust">
+  🔒 Trusted Student Gadget Store | 🚚 Fast Campus Delivery | 💰 Pay on Delivery
+</div>
+
+<!-- CATEGORY FILTER -->
+<div class="categories">
+  <button class="cat-btn active" onclick="filter('all')">All</button>
+  <button class="cat-btn" onclick="filter('audio')">Audio</button>
+  <button class="cat-btn" onclick="filter('charging')">Charging</button>
+  <button class="cat-btn" onclick="filter('power')">Power</button>
+</div>
+
+<!-- PRODUCTS -->
+<div class="grid" id="products"></div>
+
+<!-- CART -->
+<div class="cart">
+  <h3>Total: R<span id="total">0</span></h3>
+  <button onclick="checkout()">Checkout on WhatsApp</button>
+</div>
+
+<script>
+
+let phone = "27719931209"; // YOUR NUMBER
+
+let products = [
+  {
+    name: "Wireless Earbuds",
+    price: 180,
+    cat: "audio",
+    img: "https://images.unsplash.com/photo-1585386959984-a41552231693"
+  },
+  {
+    name: "Bluetooth Speaker",
+    price: 320,
+    cat: "audio",
+    img: "https://images.unsplash.com/photo-1589003077984-894e133dabab"
+  },
+  {
+    name: "Fast Charger",
+    price: 120,
+    cat: "charging",
+    img: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0"
+  },
+  {
+    name: "Power Bank 20000mAh",
+    price: 280,
+    cat: "power",
+    img: "https://images.unsplash.com/photo-1609592806596-4d4d1d2f7a9a"
+  }
+];
+
+let cart = [];
+let currentCat = "all";
+
+function render(list){
+  let box = document.getElementById("products");
+  box.innerHTML = "";
+
+  list.forEach(p => {
+    box.innerHTML += `
+      <div class="card">
+        <img src="${p.img}">
+        <div class="pad">
+          <h4>${p.name}</h4>
+          <p class="price">R${p.price}</p>
+          <button onclick="add('${p.name}')">Add to Cart</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function add(name){
+  let item = cart.find(c => c.name === name);
+
+  if(item){
+    item.qty++;
+  } else {
+    let p = products.find(x => x.name === name);
+    cart.push({name:p.name, price:p.price, qty:1});
+  }
+
+  updateCart();
+}
+
+function updateCart(){
+  let total = 0;
+
+  cart.forEach(i => {
+    total += i.price * i.qty;
+  });
+
+  document.getElementById("total").innerText = total;
+}
+
+function checkout(){
+  let msg = "EXCLUSIVE TECH ORDER:%0A%0A";
+
+  cart.forEach(i => {
+    msg += "- " + i.name + " x" + i.qty + " = R" + (i.price*i.qty) + "%0A";
+  });
+
+  msg += "%0AOWNER: Vuyani Nzama";
+  msg += "%0ADELIVERY: Cash on Delivery (Campus)";
+  msg += "%0ATOTAL: R" + document.getElementById("total").innerText;
+
+  window.open("https://wa.me/" + phone + "?text=" + msg, "_blank");
+}
+
+function filter(cat){
+  currentCat = cat;
+
+  document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+  event.target.classList.add("active");
+
+  if(cat === "all"){
+    render(products);
+  } else {
+    render(products.filter(p => p.cat === cat));
+  }
+}
+
+function openWhatsApp(){
+  window.open("https://wa.me/" + phone, "_blank");
+}
+
+render(products);
+
+</script>
+
+</body>
+</html>
